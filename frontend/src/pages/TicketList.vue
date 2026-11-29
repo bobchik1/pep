@@ -1,12 +1,15 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import TicketTable from '../components/TicketTable.vue'
-import { getStatements } from '../api/statements.js'
+import { assignStatement, changeStatementStatus, getAssignees, getStatements } from '../api/statements.js'
+import { currentUser } from '../authStore.js'
 import { items, setStatements } from '../ticketsStore.js'
 
 const activeFilter = ref('Все')
 const screen = ref('loading')
 const errorMessage = ref('')
+const assignees = ref([])
+const actionError = ref('')
 const filters = ['Все', 'Найдено', 'Потеряно']
 const filteredItems = computed(() => {
   if (activeFilter.value === 'Найдено') return items.value.filter((item) => item.kind === 'Found')
@@ -18,11 +21,36 @@ async function loadStatements() {
   screen.value = 'loading'
   errorMessage.value = ''
   try {
-    setStatements(await getStatements())
+    const [statementList, staff] = await Promise.all([
+      getStatements(),
+      currentUser.value?.role === 'Dispatcher' ? getAssignees() : Promise.resolve([]),
+    ])
+    assignees.value = staff
+    setStatements(statementList)
     screen.value = items.value.length === 0 ? 'empty' : 'data'
   } catch {
     screen.value = 'error'
     errorMessage.value = 'Не удалось загрузить заявления. Проверьте подключение и попробуйте ещё раз.'
+  }
+}
+
+async function assign(id, assigneeUserId) {
+  actionError.value = ''
+  try {
+    await assignStatement(id, assigneeUserId)
+    await loadStatements()
+  } catch (error) {
+    actionError.value = error.message
+  }
+}
+
+async function changeStatus(id, status) {
+  actionError.value = ''
+  try {
+    await changeStatementStatus(id, status)
+    await loadStatements()
+  } catch (error) {
+    actionError.value = error.message
   }
 }
 
@@ -36,7 +64,7 @@ onMounted(loadStatements)
         <p class="eyebrow"><span class="live-dot"></span> Стол находок · Казанское метро</p>
         <h1>Вещи находят дорогу домой.</h1>
         <p class="welcome-description">Забыли что-то в вагоне или нашли чужую вещь на станции? Оставьте заявление — дежурный поможет разобраться.</p>
-        <RouterLink class="button button--light" to="/new">Сообщить о вещи <span aria-hidden="true">↗</span></RouterLink>
+        <RouterLink v-if="currentUser?.role === 'Applicant'" class="button button--light" to="/new">Сообщить о вещи <span aria-hidden="true">↗</span></RouterLink>
       </div>
       <div class="welcome-art" aria-hidden="true">
         <div class="art-sun"></div>
@@ -71,7 +99,15 @@ onMounted(loadStatements)
         <p>{{ errorMessage }}</p>
         <button class="button button--dark" type="button" @click="loadStatements">Попробовать ещё раз</button>
       </div>
-      <TicketTable v-else-if="screen === 'data'" :items="filteredItems" />
+      <p v-if="actionError" class="form-error" role="alert">{{ actionError }}</p>
+      <TicketTable
+        v-if="screen === 'data'"
+        :items="filteredItems"
+        :user="currentUser"
+        :assignees="assignees"
+        @assign="assign"
+        @change-status="changeStatus"
+      />
       <p class="list-note"><span class="note-icon">i</span> Пожалуйста, не указывайте в описании пароли и другие личные данные.</p>
     </section>
   </main>

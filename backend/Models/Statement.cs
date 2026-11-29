@@ -1,14 +1,22 @@
 namespace FoundBureau.Api.Models;
 
-public sealed record Statement
+public sealed class Statement
 {
-    public int Id { get; init; }
-    public required string Number { get; init; }
-    public required string Kind { get; init; }
-    public required string Title { get; init; }
-    public int LocationId { get; init; }
-    public required string Description { get; init; }
-    public required string Status { get; init; }
-    public int CreatedByUserId { get; init; }
-    public int? AssigneeUserId { get; init; }
+    public int Id { get; set; }
+    public required string Number { get; set; }
+    public required string Kind { get; set; }
+    public required string Title { get; set; }
+    public int LocationId { get; set; }
+    public required string Description { get; set; }
+    public required string Status { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public int CreatedByUserId { get; set; }
+    public int? AssigneeUserId { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Location? Location { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public AppUser? CreatedByUser { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public AppUser? AssigneeUser { get; set; }
 }

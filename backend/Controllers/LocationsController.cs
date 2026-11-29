@@ -1,14 +1,17 @@
 using FoundBureau.Api.Data;
 using FoundBureau.Api.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoundBureau.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/locations")]
-public sealed class LocationsController : ControllerBase
+public sealed class LocationsController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<Location>), StatusCodes.Status200OK)]
-    public ActionResult<IReadOnlyList<Location>> GetAll() => Ok(LocationCatalog.All);
+    public async Task<ActionResult<IReadOnlyList<Location>>> GetAll(CancellationToken cancellationToken) =>
+        Ok(await db.Locations.AsNoTracking().OrderBy(x => x.Id).ToListAsync(cancellationToken));
 }

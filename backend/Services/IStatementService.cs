@@ -5,9 +5,9 @@ namespace FoundBureau.Api.Services;
 
 public interface IStatementService
 {
-    IReadOnlyList<Statement> GetAll();
-    Statement? GetById(int id);
-    ServiceResult<Statement> Create(CreateStatementRequest request, int actorId);
-    ServiceResult<Statement> Assign(int id, int assigneeUserId, int actorId);
-    ServiceResult<Statement> ChangeStatus(int id, string status, int actorId);
+    Task<IReadOnlyList<Statement>> GetAllAsync(CancellationToken cancellationToken);
+    Task<Statement?> GetByIdAsync(int id, CancellationToken cancellationToken);
+    Task<ServiceResult<Statement>> CreateAsync(CreateStatementRequest request, int actorId, CancellationToken cancellationToken);
+    Task<ServiceResult<Statement>> AssignAsync(int id, int assigneeUserId, int actorId, CancellationToken cancellationToken);
+    Task<ServiceResult<Statement>> ChangeStatusAsync(int id, string status, int actorId, CancellationToken cancellationToken);
 }

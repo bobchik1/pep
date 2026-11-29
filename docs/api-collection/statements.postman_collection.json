@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Бюро находок Казанского метро · ЛР8",
-    "description": "Коллекция для проверки учебного API. Заявления хранятся в памяти и сбрасываются после перезапуска сервера. X-User-Id: 1 — пассажир, 2 или 3 — дежурный.",
+    "name": "Бюро находок Казанского метро · ЛР8–12",
+    "description": "REST-проверки с cookie-входом. Postman сохраняет cookie после запроса входа; данные хранятся в PostgreSQL.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,130 +10,159 @@
   ],
   "item": [
     {
-      "name": "00 GET locations",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/locations"
-      }
-    },
-    {
-      "name": "01 POST statement · 201",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('created', function () { pm.response.to.have.status(201); });",
-              "const body = pm.response.json();",
-              "pm.collectionVariables.set('statementId', body.id);",
-              "pm.test('server created number and New status', function () { pm.expect(body.number).to.be.a('string'); pm.expect(body.status).to.eql('New'); });"
-            ]
-          }
-        }
-      ],
+      "name": "00 Login · пассажир",
       "request": {
         "method": "POST",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-User-Id", "value": "1" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"kind\": \"Found\",\n  \"title\": \"Синий зонт\",\n  \"locationId\": 2,\n  \"description\": \"Оставили на платформе после поездки в сторону Кремлёвской\"\n}"
-        },
-        "url": "{{baseUrl}}/api/statements"
-      }
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"passenger\",\n  \"password\": \"found-pass-2026\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('login succeeded', function () { pm.response.to.have.status(200); });",
+          "pm.test('passenger role', function () { pm.expect(pm.response.json().role).to.eql('Applicant'); });"
+        ] }
+      }]
     },
     {
-      "name": "02 POST short title · 400",
+      "name": "01 GET locations · 200",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/locations" }
+    },
+    {
+      "name": "02 POST statement · 201",
       "request": {
         "method": "POST",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-User-Id", "value": "1" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"kind\": \"Lost\",\n  \"title\": \"Нос\",\n  \"locationId\": 2,\n  \"description\": \"Потерял после поездки на метро\"\n}"
-        },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"kind\": \"Found\",\n  \"title\": \"Синий зонт\",\n  \"locationId\": 2,\n  \"description\": \"Оставили на платформе после поездки в сторону Кремлёвской\"\n}" },
         "url": "{{baseUrl}}/api/statements"
-      }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('created', function () { pm.response.to.have.status(201); });",
+          "const body = pm.response.json();",
+          "pm.collectionVariables.set('statementId', body.id);",
+          "pm.test('server number and initial status', function () { pm.expect(body.number).to.be.a('string'); pm.expect(body.status).to.eql('New'); });"
+        ] }
+      }]
     },
     {
-      "name": "03 GET statement list · 200",
+      "name": "03 Login · исполнитель без назначения",
       "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/statements"
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"officer\",\n  \"password\": \"found-officer-2026\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
       }
     },
     {
-      "name": "04 GET missing statement · 404",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/statements/999999"
-      }
-    },
-    {
-      "name": "05 PATCH status without assignee · 409",
+      "name": "04 PATCH status without assignee · 409",
       "request": {
         "method": "PATCH",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-User-Id", "value": "2" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"status\": \"InProgress\"\n}"
-        },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"InProgress\"\n}" },
         "url": "{{baseUrl}}/api/statements/{{statementId}}/status"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('unassigned statement cannot start', function () { pm.response.to.have.status(409); });"] } }]
+    },
+    {
+      "name": "05 Login · пассажир снова",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"passenger\",\n  \"password\": \"found-pass-2026\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
       }
     },
     {
-      "name": "06 PATCH assign duty officer · 200",
+      "name": "03 POST short title · 400",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"kind\": \"Lost\",\n  \"title\": \"Нос\",\n  \"locationId\": 2,\n  \"description\": \"Потерял после поездки на метро\"\n}" },
+        "url": "{{baseUrl}}/api/statements"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('validation failed', function () { pm.response.to.have.status(400); });"] } }]
+    },
+    {
+      "name": "04 GET statement list · 200",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/statements" }
+    },
+    {
+      "name": "05 GET missing statement · 404",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/statements/999999" }
+    },
+    {
+      "name": "06 Login · дежурный приёмной",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"dispatcher\",\n  \"password\": \"found-dispatch-2026\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "07 PATCH assign officer · 200",
       "request": {
         "method": "PATCH",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-User-Id", "value": "2" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"assigneeUserId\": 2\n}"
-        },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"assigneeUserId\": 3\n}" },
         "url": "{{baseUrl}}/api/statements/{{statementId}}/assignee"
       }
     },
     {
-      "name": "07 PATCH status InProgress · 200",
+      "name": "08 Login · исполнитель",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"officer\",\n  \"password\": \"found-officer-2026\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "09 PATCH status InProgress · 200",
       "request": {
         "method": "PATCH",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-User-Id", "value": "2" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"status\": \"InProgress\"\n}"
-        },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"InProgress\"\n}" },
         "url": "{{baseUrl}}/api/statements/{{statementId}}/status"
       }
     },
     {
-      "name": "08 PATCH status Closed · 200",
+      "name": "10 Login · другой исполнитель",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"officer2\",\n  \"password\": \"found-officer-2-2026\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "11 PATCH чужой status · 403",
       "request": {
         "method": "PATCH",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-User-Id", "value": "2" }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"status\": \"Closed\"\n}"
-        },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"Closed\"\n}" },
+        "url": "{{baseUrl}}/api/statements/{{statementId}}/status"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('foreign assignment denied', function () { pm.response.to.have.status(403); });"] } }]
+    },
+    {
+      "name": "12 Login · назначенный исполнитель",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"officer\",\n  \"password\": \"found-officer-2026\"\n}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "13 PATCH status Closed · 200",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"Closed\"\n}" },
         "url": "{{baseUrl}}/api/statements/{{statementId}}/status"
       }
     }

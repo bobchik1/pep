@@ -1,17 +1,27 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { createStatement } from '../api/statements.js'
-import { locations } from '../ticketsStore.js'
+import { createStatement, getLocations } from '../api/statements.js'
+import { locations, setLocations } from '../ticketsStore.js'
 
 const router = useRouter()
 const isDevelopment = import.meta.env.DEV
+const isMockMode = import.meta.env.VITE_USE_MOCK !== 'false'
 const isSubmitting = ref(false)
 const fieldErrors = reactive({ title: '', locationId: '', description: '' })
 const formError = ref('')
 const force400 = ref(false)
 const force500 = ref(false)
 const form = reactive({ kind: 'Found', title: '', locationId: 0, description: '' })
+const locationLoadError = ref('')
+
+onMounted(async () => {
+  try {
+    setLocations(await getLocations())
+  } catch {
+    locationLoadError.value = 'Не удалось загрузить список станций. Обновите страницу и попробуйте снова.'
+  }
+})
 
 function validateForm() {
   fieldErrors.title = ''
@@ -87,6 +97,7 @@ async function submitForm() {
       <small id="title-help" class="field-hint">От 5 до 80 символов</small>
       <small v-if="fieldErrors.title" id="title-error" class="field-error" role="alert">{{ fieldErrors.title }}</small>
 
+      <p v-if="locationLoadError" class="form-error" role="alert">{{ locationLoadError }}</p>
       <label class="field-label" for="locationId">На какой станции или в каком месте?</label>
       <select id="locationId" v-model.number="form.locationId" class="text-input" :aria-invalid="Boolean(fieldErrors.locationId)" aria-describedby="location-error" name="locationId" required>
         <option disabled value="">Выберите станцию или место</option>
@@ -99,7 +110,7 @@ async function submitForm() {
       <small id="description-help" class="field-hint">От 10 до 500 символов</small>
       <small v-if="fieldErrors.description" id="description-error" class="field-error" role="alert">{{ fieldErrors.description }}</small>
       <p v-if="formError" class="form-error" role="alert">{{ formError }}</p>
-      <details v-if="isDevelopment" class="debug-tools">
+      <details v-if="isDevelopment && isMockMode" class="debug-tools">
         <summary>Инструменты для проверки ошибок</summary>
         <label><input v-model="force400" type="checkbox" /> Имитировать ответ 400</label>
         <label><input v-model="force500" type="checkbox" /> Имитировать ответ 500</label>
