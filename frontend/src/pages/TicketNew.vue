@@ -25,7 +25,7 @@ function submitForm() {
     <section class="form-heading">
       <p class="eyebrow eyebrow--muted">Мы поможем разобраться</p>
       <h1>Расскажите о вещи</h1>
-      <p>Пара деталей поможет дежурному быстрее найти владельца или саму вещь.</p>
+      <p>Станция и пара деталей помогут сотрудникам метро быстрее разобраться.</p>
     </section>
 
     <form class="statement-form" @submit.prevent="submitForm">
@@ -46,9 +46,9 @@ function submitForm() {
       <label class="field-label" for="title">Как называется вещь?</label>
       <input id="title" v-model="form.title" class="text-input" name="title" type="text" minlength="5" maxlength="80" placeholder="Например, синий зонт" required autofocus />
 
-      <label class="field-label" for="locationId">Где это произошло?</label>
+      <label class="field-label" for="locationId">На какой станции или в каком месте?</label>
       <select id="locationId" v-model="form.locationId" class="text-input" name="locationId" required>
-        <option disabled value="">Выберите место в корпусе</option>
+        <option disabled value="">Выберите станцию или место</option>
         <option v-for="location in locations" :key="location.id" :value="String(location.id)">{{ location.name }}</option>
       </select>
 

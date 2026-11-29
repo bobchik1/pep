@@ -8,7 +8,7 @@ import { RouterLink } from 'vue-router'
       <span class="brand-mark" aria-hidden="true">Б</span>
       <span class="brand-copy">
         <strong>Бюро находок</strong>
-        <small>учебный корпус</small>
+        <small>метро Казани</small>
       </span>
     </RouterLink>
 

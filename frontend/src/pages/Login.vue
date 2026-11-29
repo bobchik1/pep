@@ -14,7 +14,7 @@ function submitLogin() {
   <main class="page-content page-content--narrow login-page">
     <section class="login-card">
       <span class="login-mark" aria-hidden="true">Б</span>
-      <p class="eyebrow eyebrow--muted">Для сотрудников корпуса</p>
+      <p class="eyebrow eyebrow--muted">Для сотрудников стола находок</p>
       <h1>С возвращением</h1>
       <p class="login-intro">Войдите, чтобы работать с заявлениями бюро.</p>
       <form class="login-form" @submit.prevent="submitLogin">

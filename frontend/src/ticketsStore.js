@@ -1,9 +1,9 @@
 import { ref } from 'vue'
 
 export const locations = [
-  { id: 1, name: 'Главный корпус · вестибюль' },
-  { id: 2, name: 'Главный корпус · библиотека' },
-  { id: 3, name: 'Главный корпус · аудитория 214' },
+  { id: 1, name: 'Станция «Кремлёвская» · платформа' },
+  { id: 2, name: 'Станция «Площадь Тукая» · вестибюль' },
+  { id: 3, name: 'Станция «Суконная слобода» · вагон' },
 ]
 
 export const items = ref([
@@ -13,7 +13,7 @@ export const items = ref([
     kind: 'Found',
     title: 'Синий зонт',
     locationId: 2,
-    description: 'Зонт оставили у входа в библиотеку.',
+    description: 'Оставили на платформе после поездки в сторону Кремлёвской.',
     status: 'New',
   },
   {
@@ -22,7 +22,7 @@ export const items = ref([
     kind: 'Lost',
     title: 'Чёрный кошелёк',
     locationId: 3,
-    description: 'Потерян после второй пары в аудитории.',
+    description: 'Потерян в вагоне по пути к станции «Суконная слобода».',
     status: 'InProgress',
   },
 ])

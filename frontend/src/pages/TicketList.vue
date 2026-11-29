@@ -16,9 +16,9 @@ const filteredItems = computed(() => {
   <main class="page-content">
     <section class="welcome-panel">
       <div class="welcome-copy">
-        <p class="eyebrow"><span class="live-dot"></span> Единый журнал корпуса</p>
+        <p class="eyebrow"><span class="live-dot"></span> Стол находок · Казанское метро</p>
         <h1>Вещи находят дорогу домой.</h1>
-        <p class="welcome-description">Потеряли что-то или нашли чужую вещь? Оставьте заявление — дежурный бюро поможет разобраться.</p>
+        <p class="welcome-description">Забыли что-то в вагоне или нашли чужую вещь на станции? Оставьте заявление — дежурный поможет разобраться.</p>
         <RouterLink class="button button--light" to="/new">Сообщить о вещи <span aria-hidden="true">↗</span></RouterLink>
       </div>
       <div class="welcome-art" aria-hidden="true">

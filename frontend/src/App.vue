@@ -7,7 +7,7 @@ import AppHeader from './components/AppHeader.vue'
     <AppHeader />
     <router-view />
     <footer class="site-footer">
-      <span>Учебный проект · Бюро находок</span>
+      <span>Учебный проект · Метро Казани</span>
       <span>Данные пока демонстрационные</span>
     </footer>
   </div>

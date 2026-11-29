@@ -4,6 +4,7 @@
 
 | Метод и путь | Тело запроса | Успешный ответ | Возможные ошибки |
 |---|---|---|---|
+| `GET /api/locations` | — | `200`, список станций и зон для формы (может быть `[]`) | — |
 | `GET /api/statements` | — | `200`, массив заявлений (в том числе `[]`) | — |
 | `GET /api/statements/{id}` | — | `200`, одно заявление | `404` — не найдено |
 | `POST /api/statements` | `kind`, `title`, `locationId`, `description` | `201`, созданное заявление с `id`, `number`, `status: "New"` | `400` — валидация; `401` — нет входа |
@@ -22,7 +23,7 @@ Content-Type: application/json
   "kind": "Found",
   "title": "Синий зонт",
   "locationId": 3,
-  "description": "Найден у входа в библиотеку после занятий"
+  "description": "Найден на платформе после поездки в сторону «Кремлёвской»"
 }
 ```
 
@@ -35,7 +36,7 @@ Content-Type: application/json
   "kind": "Found",
   "title": "Синий зонт",
   "locationId": 3,
-  "description": "Найден у входа в библиотеку после занятий",
+  "description": "Найден на платформе после поездки в сторону «Кремлёвской»",
   "status": "New",
   "createdByUserId": 8,
   "assigneeUserId": null
