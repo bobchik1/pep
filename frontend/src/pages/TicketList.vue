@@ -1,0 +1,55 @@
+<script setup>
+import { computed, ref } from 'vue'
+import TicketTable from '../components/TicketTable.vue'
+import { items } from '../ticketsStore.js'
+
+const activeFilter = ref('Все')
+const filters = ['Все', 'Найдено', 'Потеряно']
+const filteredItems = computed(() => {
+  if (activeFilter.value === 'Найдено') return items.value.filter((item) => item.kind === 'Found')
+  if (activeFilter.value === 'Потеряно') return items.value.filter((item) => item.kind === 'Lost')
+  return items.value
+})
+</script>
+
+<template>
+  <main class="page-content">
+    <section class="welcome-panel">
+      <div class="welcome-copy">
+        <p class="eyebrow"><span class="live-dot"></span> Единый журнал корпуса</p>
+        <h1>Вещи находят дорогу домой.</h1>
+        <p class="welcome-description">Потеряли что-то или нашли чужую вещь? Оставьте заявление — дежурный бюро поможет разобраться.</p>
+        <RouterLink class="button button--light" to="/new">Сообщить о вещи <span aria-hidden="true">↗</span></RouterLink>
+      </div>
+      <div class="welcome-art" aria-hidden="true">
+        <div class="art-sun"></div>
+        <div class="art-hill art-hill--back"></div>
+        <div class="art-hill art-hill--front"></div>
+        <div class="art-card art-card--one">ключи <span>↗</span></div>
+        <div class="art-card art-card--two">зонт <span>⌕</span></div>
+        <div class="art-pin">✳</div>
+      </div>
+    </section>
+
+    <section class="list-section" aria-labelledby="list-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow--muted">Сейчас в бюро</p>
+          <h2 id="list-title">Последние заявления <span class="count-badge">{{ items.length }}</span></h2>
+        </div>
+        <div class="filter-group" aria-label="Фильтр по типу заявления">
+          <button
+            v-for="filter in filters"
+            :key="filter"
+            class="filter-button"
+            :class="{ 'filter-button--active': activeFilter === filter }"
+            type="button"
+            @click="activeFilter = filter"
+          >{{ filter }}</button>
+        </div>
+      </div>
+      <TicketTable :items="filteredItems" />
+      <p class="list-note"><span class="note-icon">i</span> Пожалуйста, не указывайте в описании пароли и другие личные данные.</p>
+    </section>
+  </main>
+</template>
