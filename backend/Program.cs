@@ -88,7 +88,7 @@ app.MapGet("/info", (IWebHostEnvironment environment) => Results.Ok(new
 {
     application = "FoundBureau.Api",
     environment = environment.EnvironmentName,
-    version = "ЛР9–12"
+    version = "ЛР13"
 }));
 
 await using (var scope = app.Services.CreateAsyncScope())

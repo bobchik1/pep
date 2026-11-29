@@ -17,7 +17,8 @@
 - [Отчёт ЛР1](docs/reports/lab-01.md) · [ЛР2](docs/reports/lab-02.md) · [ЛР3](docs/reports/lab-03.md) · [ЛР4](docs/reports/lab-04.md)
 - [Отчёт ЛР5](docs/reports/lab-05.md) · [ЛР6](docs/reports/lab-06.md) · [ЛР7](docs/reports/lab-07.md) · [ЛР8](docs/reports/lab-08.md)
 - [Отчёт ЛР9](docs/reports/lab-09.md) · [ЛР10](docs/reports/lab-10.md) · [ЛР11](docs/reports/lab-11.md) · [ЛР12](docs/reports/lab-12.md)
-- [Матрица ролей](docs/role-matrix.md), [проверка приёмки](docs/acceptance-check.md), [известные ограничения](docs/known-defects.md)
+- [Отчёт ЛР13](docs/reports/lab-13.md), [предзащита](docs/predefense-check.md), [курсовая записка](docs/kursovaya-zapiska.md)
+- [Матрица ролей](docs/role-matrix.md), [проверка приёмки](docs/acceptance-check.md), [известные ограничения и дефекты](docs/known-defects.md)
 - [Коллекция запросов Postman](docs/api-collection/statements.postman_collection.json)
 
 ## Быстрый запуск
@@ -50,7 +51,7 @@ npm run dev
 
 Vite обычно доступен на `http://localhost:5173`. Файл `.env.example` содержит mock-настройки. Для работы с сервером скопируйте его в `.env`, задайте `VITE_USE_MOCK=false` и `VITE_API_BASE_URL=http://localhost:5000`, затем перезапустите Vite.
 
-На тестовой машине macOS порт 5000 занят системным процессом. Для проверки здесь API запускался командой `dotnet run --no-launch-profile --urls http://localhost:5001`, а в `.env` указывался `VITE_API_BASE_URL=http://localhost:5001`. В обычной среде оставляйте порт 5000 как в методичке и профиле запуска.
+На тестовой машине macOS порт 5000 занят системным процессом. Для проверки здесь API запускался командой `ASPNETCORE_ENVIRONMENT=Development dotnet run --no-launch-profile --urls http://localhost:5001`, а в `.env` указывался `VITE_API_BASE_URL=http://127.0.0.1:5001`. В обычной среде оставляйте порт 5000 как в методичке и профиле запуска.
 
 При первом запуске API применяет миграции, добавляет справочник мест и создаёт учебные учётные записи. Основной API и UI при этом работают с одной PostgreSQL базой. Для лабораторной ЛР9 SQL-файлы можно отдельно выполнить через `psql` в пустой учебной базе; `schema.sql` удаляет только таблицы этого проекта в выбранной базе.
 
