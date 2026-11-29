@@ -1,15 +1,32 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import TicketTable from '../components/TicketTable.vue'
-import { items } from '../ticketsStore.js'
+import { getStatements } from '../api/statements.js'
+import { items, setStatements } from '../ticketsStore.js'
 
 const activeFilter = ref('Все')
+const screen = ref('loading')
+const errorMessage = ref('')
 const filters = ['Все', 'Найдено', 'Потеряно']
 const filteredItems = computed(() => {
   if (activeFilter.value === 'Найдено') return items.value.filter((item) => item.kind === 'Found')
   if (activeFilter.value === 'Потеряно') return items.value.filter((item) => item.kind === 'Lost')
   return items.value
 })
+
+async function loadStatements() {
+  screen.value = 'loading'
+  errorMessage.value = ''
+  try {
+    setStatements(await getStatements())
+    screen.value = items.value.length === 0 ? 'empty' : 'data'
+  } catch {
+    screen.value = 'error'
+    errorMessage.value = 'Не удалось загрузить заявления. Проверьте подключение и попробуйте ещё раз.'
+  }
+}
+
+onMounted(loadStatements)
 </script>
 
 <template>
@@ -48,7 +65,13 @@ const filteredItems = computed(() => {
           >{{ filter }}</button>
         </div>
       </div>
-      <TicketTable :items="filteredItems" />
+      <p v-if="screen === 'loading'" class="state-message" role="status">Загружаем заявления…</p>
+      <p v-else-if="screen === 'empty'" class="state-message" role="status">Заявлений пока нет. Можно добавить первое.</p>
+      <div v-else-if="screen === 'error'" class="state-message state-message--error" role="alert">
+        <p>{{ errorMessage }}</p>
+        <button class="button button--dark" type="button" @click="loadStatements">Попробовать ещё раз</button>
+      </div>
+      <TicketTable v-else-if="screen === 'data'" :items="filteredItems" />
       <p class="list-note"><span class="note-icon">i</span> Пожалуйста, не указывайте в описании пароли и другие личные данные.</p>
     </section>
   </main>
